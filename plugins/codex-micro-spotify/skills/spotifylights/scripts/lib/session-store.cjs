@@ -141,11 +141,16 @@ function createSessionStore({
     fsImpl.chmodSync(logPath, 0o600);
   }
 
+  function remove() {
+    fsImpl.rmSync(rootDir, {recursive: true, force: true});
+  }
+
   return {
     rootDir,
     statePath,
     logPath,
     read,
+    remove,
     write,
     updateForGeneration,
     appendLog,

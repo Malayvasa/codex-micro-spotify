@@ -88,6 +88,19 @@ test('generation updates reject stale owners', (t) => {
   assert.equal(store.read().color, '#12AB34');
 });
 
+test('session remove is idempotent and clears persisted state', (t) => {
+  const {createSessionStore} = require(STORE_PATH);
+  const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cms-store-test-'));
+  t.after(() => fs.rmSync(rootDir, {recursive: true, force: true}));
+  const store = createSessionStore({rootDir});
+  store.write(state());
+
+  store.remove();
+  store.remove();
+
+  assert.equal(store.read(), null);
+});
+
 test('publicStatus hides process and artwork details', () => {
   const {publicStatus} = require(STORE_PATH);
 
