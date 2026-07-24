@@ -3,8 +3,11 @@
   "version": "0.1.0",
   "description": "Sync vivid Spotify album colors to the Codex Micro ambient ring.",
   "author": {
-    "name": "Malay Vasa"
+    "name": "Malay Vasa",
+    "url": "https://github.com/Malayvasa"
   },
+  "homepage": "https://github.com/Malayvasa/codex-micro-spotify",
+  "repository": "https://github.com/Malayvasa/codex-micro-spotify",
   "license": "MIT",
   "keywords": ["codex", "codex-micro", "spotify", "lighting", "macos"],
   "skills": "./skills/",

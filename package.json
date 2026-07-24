@@ -1,0 +1,15 @@
+{
+  "name": "codex-micro-spotify",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sync Spotify album colors to the Codex Micro ambient ring.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "validate": "node scripts/validate.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
+
