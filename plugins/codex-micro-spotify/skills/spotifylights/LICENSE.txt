@@ -1,0 +1,6 @@
+Codex Micro Spotify is licensed under the MIT License.
+
+Copyright (c) 2026 Malay Vasa
+
+See the repository LICENSE file for the full license text. Vendored components
+retain their own license notices under scripts/vendor/.

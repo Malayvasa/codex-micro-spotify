@@ -1,0 +1,20 @@
+{
+  "name": "codex-micro-spotify",
+  "interface": {
+    "displayName": "Codex Micro Spotify"
+  },
+  "plugins": [
+    {
+      "name": "codex-micro-spotify",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex-micro-spotify"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

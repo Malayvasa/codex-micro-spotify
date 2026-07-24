@@ -1,0 +1,24 @@
+{
+  "name": "codex-micro-spotify",
+  "version": "0.1.0",
+  "description": "Sync vivid Spotify album colors to the Codex Micro ambient ring.",
+  "author": {
+    "name": "Malay Vasa"
+  },
+  "license": "MIT",
+  "keywords": ["codex", "codex-micro", "spotify", "lighting", "macos"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codex Micro Spotify",
+    "shortDescription": "Sync Spotify colors to Codex Micro.",
+    "longDescription": "Connect your own Spotify Developer app and animate the Codex Micro ambient ring with each album's vivid dominant color.",
+    "developerName": "Malay Vasa",
+    "category": "Productivity",
+    "capabilities": ["Local device lighting", "Spotify playback sync"],
+    "defaultPrompt": [
+      "Set up Spotify lighting on my Codex Micro.",
+      "Start my Spotify album-color lights.",
+      "Show my Spotify Lights status."
+    ]
+  }
+}

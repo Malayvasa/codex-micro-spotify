@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spotify Lights"
+  short_description: "Sync Spotify colors to Codex Micro"
+  default_prompt: "Use $spotifylights to set up Spotify album-color lighting on my Codex Micro."
