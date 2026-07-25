@@ -1,207 +1,255 @@
 # Codex Micro Spotify
 
-Turn the outer ring on a Work Louder Codex Micro into a vivid Spotify
-album-color snake.
+Codex Micro Spotify makes the outer light ring on your Work Louder Codex
+Micro match the album you are playing on Spotify. It picks one strong color
+from the album cover, brightens it, and sends it around the ring as a moving
+snake.
 
-`codex-micro-spotify` is a self-contained macOS Codex plugin. It connects to
-your own Spotify Developer app, reads only your currently playing track,
-extracts the album artwork's dominant color, boosts its saturation and
-brightness, and spins it around the ambient ring.
+You will set it up in four parts:
 
-It does not require `codex-micro-light` or another lighting plugin.
+1. Install the Codex plugin.
+2. Create a free app in Spotify's Developer Dashboard.
+3. Connect your Spotify account.
+4. Start the lights from a Codex task.
 
-> [!IMPORTANT]
-> This is an unofficial, experimental integration. It uses a private Codex
-> Micro HID command that could require a compatibility update after a ChatGPT,
-> Work Louder Input, or firmware release.
+> [!NOTE]
+> This is an unofficial macOS project. It talks directly to the Codex Micro
+> lighting hardware, so a future ChatGPT, Work Louder Input, or firmware update
+> may require a project update.
 
-## Requirements
+## What you need
 
-- macOS
-- A Work Louder Codex Micro connected to the Mac running Codex
-- ChatGPT desktop with the Codex Micro shown as Connected
-- The Codex CLI on `PATH`
-- Node.js 20 or newer
-- [Work Louder Input](https://worklouder.cc/pages/software) installed
-  (recommended, and used as a fallback HID runtime)
-- A Spotify account and access to the
-  [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
+Before installing anything, check that you have:
 
-## 1. Install the plugin
+- A Mac. Windows and Linux are not supported.
+- A Work Louder Codex Micro connected to that Mac.
+- The ChatGPT desktop app with the Codex Micro showing as connected.
+- The Codex CLI. Open Terminal and run `codex --version` to check.
+- Node.js 20 or newer. Run `node --version`; the first number must be `20` or
+  higher.
+- [Work Louder Input](https://worklouder.cc/pages/software) installed. The
+  plugin can use its hardware driver if ChatGPT's copy is unavailable.
+- A Spotify account that can sign in to the
+  [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
 
-Add this repository as a Codex plugin marketplace:
+Keep the Codex Micro connected throughout setup. The setup command checks the
+board before it opens Spotify.
+
+## Install the plugin
+
+Open Terminal on your Mac. You can find it by pressing Command-Space, typing
+`Terminal`, and pressing Return.
+
+Copy the first command below, paste it into Terminal, and press Return. Then do
+the same with the second command.
 
 ```bash
 codex plugin marketplace add Malayvasa/codex-micro-spotify
 codex plugin add codex-micro-spotify@codex-micro-spotify
 ```
 
-Restart the ChatGPT desktop app and begin a new Codex task so the
-`$spotifylights` skill is available.
+The first command tells Codex where to find this plugin. The second command
+installs it.
 
-## 2. Create your Spotify Developer app
+Quit and reopen ChatGPT after both commands finish, then start a new Codex
+task. Skills load when a task starts, so an older task may not recognize
+`$spotifylights`.
 
-1. Open the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
-2. Create an app. Choose the Web API when Spotify asks which API you plan to
-   use.
-3. Open the app settings.
-4. Add this exact Redirect URI:
+You should see both Terminal commands finish without an error. In a new Codex
+task, typing `$spotifylights` should make Codex use the Spotify Lights skill.
+
+## Create a Spotify app
+
+Spotify needs to know that you are allowing this plugin to read the track
+currently playing on your own account. A Spotify app supplies the Client ID
+used during that permission screen.
+
+1. Open the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
+   and sign in with the Spotify account you want to use.
+2. Choose **Create app**.
+3. Enter any app name and description. `Codex Micro Spotify` is a fine name.
+4. Add this exact value to **Redirect URI**:
 
    ```text
    http://127.0.0.1:43819/callback
    ```
 
-5. Save the settings.
-6. Copy the app's **Client ID**.
+5. Select **Web API** when Spotify asks which APIs you plan to use.
+6. Accept Spotify's Developer Terms and create the app.
+7. Open the app's **Settings** page if Spotify does not show the credentials
+   immediately.
+8. Copy the **Client ID**.
 
-Use the numeric loopback address exactly as shown. Do not replace it with the
-`localhost` alias. You do not need the Client Secret.
+The redirect address must match character for character. Do not change the
+numbers, port, or `/callback` path.
 
-## 3. Connect Spotify
+You do not need a Client Secret. Do not paste one into Codex or Terminal.
 
-In a new Codex task, ask:
+## Connect Spotify
+
+Open a new Codex task and send this message, replacing
+`<your-client-id>` with the Client ID you copied:
 
 ```text
 $spotifylights Set up Spotify Lights with Client ID <your-client-id>.
 ```
 
-Codex runs the local setup command, opens Spotify in your browser, and waits
-for you to approve `user-read-currently-playing`. Setup then flashes a
-two-second Spotify-green snake to verify the hardware.
+Codex will ask to run the local hardware command. Approve it. Your browser will
+then open Spotify's permission page, where you can allow the app to read the
+track currently playing.
 
-The flow uses Authorization Code with PKCE. The Client ID is stored in a
-private local config file and the refresh token is stored in macOS Keychain.
+The setup uses only the `user-read-currently-playing` Spotify permission. It
+cannot change playback, edit playlists, or post anything to your account.
 
-## 4. Run the lights
+You should see a green snake on the outer ring for two seconds. Codex will
+report that Spotify authorization and the hardware check succeeded, then the
+ring will turn off until you start the session.
 
-Ask Codex:
+## Start the lights
+
+Start playing a song in Spotify first. It can play on your Mac, phone, speaker,
+or another device connected to the same Spotify account.
+
+Then ask Codex:
 
 ```text
 $spotifylights Start my Spotify lights.
+```
+
+You should see Codex report the current track, album, and detected color. The
+outer ring will use that color as a moving snake.
+
+These are the other everyday commands:
+
+```text
 $spotifylights Show my Spotify Lights status.
 $spotifylights Stop my Spotify lights.
 ```
 
-Or run the bundled command from the installed skill directory:
+`status` reports the current song, album, color, and last successful update.
+`stop` ends the background session and clears the outer ring. It does not
+disconnect your Spotify account.
 
-```bash
-scripts/spotify-lights start
-scripts/spotify-lights status
-scripts/spotify-lights status --json
-scripts/spotify-lights stop
-```
+## What the ring does
 
-To disconnect Spotify and remove local authorization:
+- The plugin checks Spotify once per second.
+- When the album changes, it downloads the cover, finds its main color, and
+  makes that color brighter and more saturated.
+- The Codex Micro firmware moves the color around the outer ring as a snake.
+- Pausing Spotify keeps the last album color on the ring.
+- Stopping Spotify Lights clears the outer ring.
 
-```text
-$spotifylights Reset and disconnect my Spotify account.
-```
-
-The destructive CLI form requires explicit confirmation:
-
-```bash
-scripts/spotify-lights reset --yes
-```
-
-## How the ring behaves
-
-- Spotify is checked every 1,000 milliseconds.
-- Unchanged tracks reuse the downloaded artwork and detected color.
-- The detected hue is preserved.
-- HSV saturation is multiplied by `1.5`.
-- HSV brightness is multiplied by `1.2`.
-- Both values are capped at 100%.
-- The firmware snake runs at speed `0.85`.
-- The ring is reasserted every 750 milliseconds so normal Codex repainting
-  does not immediately replace it.
-- Pausing Spotify keeps the last valid album color.
-- Stopping Spotify Lights clears the ambient ring.
-
-The outer ring is device-global. While Spotify Lights is running, it owns that
-ring; Agent-key task lights remain separate.
-
-## Privacy and security
-
-- Spotify credentials never enter the Codex Micro.
-- Setup requests only `user-read-currently-playing`.
-- The desktop PKCE flow does not use or store a Client Secret.
-- The refresh token is stored in macOS Keychain.
-- Access tokens exist only in worker memory.
-- Status and logs never include OAuth codes, token values, or PKCE verifiers.
-- Album artwork is downloaded to a protected temporary directory, converted
-  locally, and deleted immediately.
-- There is no cloud service or project-owned analytics endpoint.
+The outer ring belongs to one lighting session at a time. Agent-key task
+lights are separate and continue to work.
 
 ## Troubleshooting
 
-### Nothing lights up
+### Codex does not recognize `$spotifylights`
 
-1. Confirm the Codex Micro is connected in ChatGPT settings.
-2. Confirm the device is on Layer 1.
-3. Install or update Work Louder Input.
-4. Confirm ChatGPT has macOS Input Monitoring permission.
-5. Run `$spotifylights Stop my Spotify lights`, then start it again.
+Quit and reopen ChatGPT, then start a new Codex task. If that does not fix it,
+run the two installation commands again and check their output for an error.
 
-### Spotify says the redirect URI is invalid
+### Setup says it cannot find the Codex Micro
 
-The URI in the Spotify Dashboard must match this value exactly:
+1. Unplug and reconnect the board.
+2. Confirm ChatGPT shows the Codex Micro as connected.
+3. Put the board on Layer 1.
+4. Install or update [Work Louder Input](https://worklouder.cc/pages/software).
+5. In macOS System Settings, open **Privacy & Security > Input Monitoring**
+   and allow ChatGPT.
+
+Run the setup message again after completing those checks.
+
+### Spotify rejects the redirect address
+
+Open your app in the Spotify Developer Dashboard and check its Redirect URI.
+It must be:
 
 ```text
 http://127.0.0.1:43819/callback
 ```
 
-### Setup reports that the callback port is busy
+Save the app settings before trying setup again.
 
-Quit the process using TCP port `43819`, then run setup again. The local
-callback server exists only while authorization is in progress.
+### The browser opens, but authorization fails
 
-### Authorization was revoked
+Check that you copied the Client ID from the same Spotify app that contains the
+redirect address above. If setup says port `43819` is busy, quit the process
+using that port and retry. The callback server runs only while setup is open.
 
-Run `$spotifylights Set up Spotify Lights` again with the same Spotify Client
-ID.
+### The session starts, but the ring has no album color
 
-### The color does not change instantly
+Make sure a track is actively playing on the connected Spotify account, then
+ask:
 
-The normal upper bound is approximately one Spotify poll plus artwork download,
-local conversion, color extraction, and one HID write. Spotify rate limiting
-or a temporary network failure can extend that delay; the last valid color
-remains visible.
+```text
+$spotifylights Show my Spotify Lights status.
+```
+
+The status message includes the last safe error if Spotify or the hardware
+could not update.
+
+### The color changes a little late
+
+The plugin checks for a new song once per second. It then downloads the album
+cover, processes it on your Mac, and writes the color to the board. A slow
+network request or Spotify rate limit can add more time; the last working color
+stays on the ring.
+
+## Privacy
+
+The plugin runs on your Mac. There is no project-owned server or analytics
+service.
+
+- Spotify setup asks only for permission to read your currently playing track.
+- Your Spotify refresh token is stored in macOS Keychain.
+- Short-lived access tokens stay in the background process's memory.
+- Album covers are downloaded to a private temporary folder, processed
+  locally, and deleted immediately.
+- Status messages and logs exclude OAuth codes, token values, and PKCE data.
+
+The authorization method is called Authorization Code with PKCE. In practical
+terms, it lets this desktop plugin connect without storing a Client Secret.
 
 ## Update or remove
 
-Refresh the marketplace and reinstall the latest plugin version:
+To update the marketplace and reinstall the current plugin version, run:
 
 ```bash
 codex plugin marketplace upgrade codex-micro-spotify
 codex plugin add codex-micro-spotify@codex-micro-spotify
 ```
 
-Use the Codex Plugins screen to uninstall the plugin. Before uninstalling, run
-`$spotifylights Reset and disconnect my Spotify account` if you also want to
-remove its Keychain authorization.
+To disconnect Spotify and remove the saved authorization, ask Codex:
 
-## Develop
-
-Run the hardware-free test suite and repository validator:
-
-```bash
-node --test test/*.test.cjs
-node scripts/validate.cjs
+```text
+$spotifylights Reset and disconnect my Spotify account.
 ```
 
-Automated tests never contact Spotify, macOS Keychain, or real HID hardware.
-Real-device release testing is intentionally manual.
+After resetting, uninstall the plugin from the Codex Plugins screen if you no
+longer want it.
+
+## Development
+
+The hardware-free test suite uses Node's built-in test runner:
+
+```bash
+npm test
+npm run validate
+```
+
+Automated tests do not contact Spotify, macOS Keychain, or real HID hardware.
+A release still needs a manual check on a connected Codex Micro.
 
 ## License and attribution
 
-Codex Micro Spotify is MIT licensed.
+Codex Micro Spotify is available under the MIT License.
 
-The minimal ambient-ring HID transport is derived from
+The small hardware-communication layer comes from
 [pejmanjohn/codex-micro-light](https://github.com/pejmanjohn/codex-micro-light)
-v0.1.1 under its MIT license. The vendored MMCQ color quantizer retains its
-upstream MIT notice under `scripts/vendor/`.
+v0.1.1, also under the MIT License. The included color quantizer keeps its
+original MIT notice in `scripts/vendor/`.
 
-Codex, Codex Micro, ChatGPT, Spotify, Work Louder, and related marks belong to
-their respective owners. This project is not affiliated with or endorsed by
+Codex, Codex Micro, ChatGPT, Spotify, Work Louder, and their related marks
+belong to their owners. This project is not affiliated with or endorsed by
 OpenAI, Spotify, or Work Louder.
-
