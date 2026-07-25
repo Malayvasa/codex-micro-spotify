@@ -20,65 +20,14 @@
 
 ---
 
-### Task 1: Lock the beginner onboarding contract
-
-**Files:**
-- Modify: `test/security.test.cjs`
-- Test: `test/security.test.cjs`
-
-**Interfaces:**
-- Consumes: the complete contents of `README.md`
-- Produces: a regression test that checks beginner sections, exact commands, success guidance, and removed insider copy
-
-- [ ] **Step 1: Extend the README test**
-
-Add assertions requiring these reader-facing headings and checks:
-
-```js
-  for (const heading of [
-    '## What you need',
-    '## Install the plugin',
-    '## Create a Spotify app',
-    '## Connect Spotify',
-    '## Start the lights',
-    '## Troubleshooting',
-  ]) {
-    assert.match(readme, new RegExp(`^${heading}$`, 'm'));
-  }
-  assert.match(readme, /You should see/);
-  assert.match(readme, /You do not need a Client Secret/);
-  assert.doesNotMatch(
-    readme,
-    /does not require `codex-micro-light` or another lighting plugin/i,
-  );
-```
-
-- [ ] **Step 2: Run the focused test and verify the new contract fails**
-
-Run:
-
-```bash
-node --test test/security.test.cjs
-```
-
-Expected: the README test fails because the current headings and success
-guidance do not match the new beginner contract.
-
-- [ ] **Step 3: Commit the failing documentation contract**
-
-```bash
-git add test/security.test.cjs
-git commit -m "test: require beginner readme onboarding"
-```
-
-### Task 2: Rewrite the public README
+### Task 1: Rewrite the public README
 
 **Files:**
 - Modify: `README.md`
-- Test: `test/security.test.cjs`
+- Verify: `test/security.test.cjs`
 
 **Interfaces:**
-- Consumes: the onboarding contract from Task 1 and the existing CLI commands
+- Consumes: the approved beginner design and the existing CLI commands
 - Produces: a complete first-time guide with copy-and-paste setup instructions
 
 - [ ] **Step 1: Replace the introduction and section order**
@@ -131,7 +80,18 @@ Retain the privacy model, update commands, development commands, MIT license,
 and upstream attribution. Explain PKCE only in the privacy section. Keep
 hardware compatibility warnings concise and below the initial explanation.
 
-- [ ] **Step 4: Run the focused test and verify it passes**
+- [ ] **Step 4: Review the guide as a first-time reader**
+
+Read the full README from top to bottom and confirm:
+
+- The opening explains the visible ring effect without project history.
+- Setup progresses in the order a new user performs it.
+- Spotify-specific terms appear only when needed and are explained.
+- Installation, authorization, and startup each describe a successful result.
+- The `codex-micro-light` comparison does not appear in the introduction.
+- Upstream attribution remains in the license section.
+
+- [ ] **Step 5: Run the operational documentation test**
 
 Run:
 
@@ -139,16 +99,17 @@ Run:
 node --test test/security.test.cjs
 ```
 
-Expected: all security tests pass.
+Expected: the exact installation commands, redirect URI, Client ID guidance,
+Keychain statement, credential scan, and repository validator all pass.
 
-- [ ] **Step 5: Commit the README rewrite**
+- [ ] **Step 6: Commit the README rewrite**
 
 ```bash
 git add README.md
 git commit -m "docs: rewrite readme for first-time setup"
 ```
 
-### Task 3: Validate and publish the documentation
+### Task 2: Validate and publish the documentation
 
 **Files:**
 - Verify: `README.md`
